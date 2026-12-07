@@ -1,1 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopEase - Shop Smart, Shop Easy!</title>
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5faf6;
+  color: #20352a;
+}
+
+header {
+  background: #147d55;
+  color: white;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 20px;
+  padding: 11px 18px;
+  font-weight: bold;
+}
+
+.cart-button {
+  background: white;
+  color: #147d55;
+}
+
+.hero {
+  background: #e2f3e8;
+  text-align: center;
+  padding: 55px 20px;
+}
+
+.hero h1 {
+  font-size: 36px;
+  color: #147d55;
+}
+
+.hero p {
+  color: #52665a;
+}
+
+.search {
+  width: 85%;
+  max-width: 450px;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  margin: 20px 0;
+}
+
+h2 {
+  text-align: center;
+  margin-top: 35px;
+}
+
+.categories {
+  text-align: center;
+  padding: 15px;
+}
+
+.categories button {
+  margin: 5px;
+  background: #d9eee1;
+  color: #147d55;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 15px;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 3px 10px #00000012;
+}
+
+.product-image {
+  font-size: 55px;
+  padding: 15px;
+  background: #edf7f0;
+  border-radius: 12px;
+}
+
+.card h3 {
+  font-size: 16px;
+}
+
+.price {
+  color: #147d55;
+  font-weight: bold;
+}
+
+.add {
+  background: #147d55;
+  color: white;
+  width: 100%;
+}
+
+#cart {
+  background: white;
+  margin: 20px;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+footer {
+  background: #104b35;
+  color: white;
+  text-align: center;
+  padding: 25px;
+  margin-top: 35px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🛍️ ShopEase</div>
+  <button class="cart-button" onclick="showCart()">
+    🛒 Cart (<span id="count">0</span>)
+  </button>
+</header>
+
+<section class="hero">
+  <h1>Shop Smart, Shop Easy!</h1>
+  <p>Discover your favourite products in one place.</p>
+  <input class="search" id="search"
+    placeholder="🔍 Search products..."
+    oninput="searchProducts()">
+  <br>
+  <button class="add" style="width:auto"
+    onclick="document.getElementById('shop').scrollIntoView()">
+    Explore Products
+  </button>
+</section>
+
+<h2>Shop by Category</h2>
+
+<div class="categories">
+  <button onclick="filterProducts('All')">All</button>
+  <button onclick="filterProducts('Fashion')">Fashion</button>
+  <button onclick="filterProducts('Electronics')">Electronics</button>
+  <button onclick="filterProducts('Beauty')">Beauty</button>
+  <button onclick="filterProducts('Books')">Books</button>
+  <button onclick="filterProducts('Home')">Home</button>
+</div>
+
+<h2 id="shop">Our Products</h2>
+
+<div class="products" id="products"></div>
+
+<section id="cart">
+  <h2>🛒 Your Shopping Cart</h2>
+  <div id="cartItems">Your cart is empty.</div>
+  <h3>Total: ₹<span id="total">0</span></h3>
+  <button class="add" onclick="checkout()">Place Demo Order</button>
+  <p style="font-size:12px;color:#68766f">
+    This is a student demonstration. No real payment is collected.
+  </p>
+</section>
+
+<footer>
+  <h2>ShopEase</h2>
+  <p>Shop Smart, Shop Easy!</p>
+  <p>Created for our Wizklub project 💚</p>
+</footer>
+
+<script>
+const products = [
+  {name:"T-Shirt",price:499,category:"Fashion",emoji:"👕"},
+  {name:"Shoes",price:1299,category:"Fashion",emoji:"👟"},
+  {name:"Backpack",price:899,category:"Fashion",emoji:"🎒"},
+  {name:"Headphones",price:1599,category:"Electronics",emoji:"🎧"},
+  {name:"Smart Watch",price:2199,category:"Electronics",emoji:"⌚"},
+  {name:"Phone Stand",price:299,category:"Electronics",emoji:"📱"},
+  {name:"Skincare Set",price:799,category:"Beauty",emoji:"🧴"},
+  {name:"Perfume",price:649,category:"Beauty",emoji:"🌷"},
+  {name:"Novel",price:399,category:"Books",emoji:"📚"},
+  {name:"Notebook",price:149,category:"Books",emoji:"📓"},
+  {name:"Desk Lamp",price:599,category:"Home",emoji:"💡"},
+  {name:"Cushion",price:349,category:"Home",emoji:"🛋️"}
+];
+
+let cart = [];
+let selectedCategory = "All";
+
+function displayProducts(list) {
+  const area = document.getElementById("products");
+  area.innerHTML = "";
+
+  list.forEach(product => {
+    area.innerHTML += `
+      <div class="card">
+        <div class="product-image">${product.emoji}</div>
+        <h3>${product.name}</h3>
+        <p class="price">₹${product.price}</p>
+        <button class="add"
+          onclick="addToCart('${product.name}')">
+          Add to Cart
+        </button>
+      </div>`;
+  });
+}
+
+function filterProducts(category) {
+  selectedCategory = category;
+  const list = category === "All"
+    ? products
+    : products.filter(p => p.category === category);
+  displayProducts(list);
+}
+
+function searchProducts() {
+  const query = document.getElementById("search").value.toLowerCase();
+  const list = products.filter(p =>
+    (selectedCategory === "All" || p.category === selectedCategory) &&
+    p.name.toLowerCase().includes(query)
+  );
+  displayProducts(list);
+}
+
+function addToCart(name) {
+  cart.push(products.find(p => p.name === name));
+  document.getElementById("count").textContent = cart.length;
+  showCart();
+}
+
+function showCart() {
+  const area = document.getElementById("cartItems");
+  let total = 0;
+
+  if (cart.length === 0) {
+    area.innerHTML = "Your cart is empty.";
+  } else {
+    area.innerHTML = cart.map(p => {
+      total += p.price;
+      return `<p>${p.emoji} ${p.name} - ₹${p.price}</p>`;
+    }).join("");
+  }
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  alert("Thank you for trying ShopEase! This is a demo order.");
+  cart = [];
+  document.getElementById("count").textContent = 0;
+  showCart();
+}
+
+displayProducts(products);
+</script>
+
+</body>
+  </html>
